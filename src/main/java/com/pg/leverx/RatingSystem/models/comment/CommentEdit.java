@@ -12,8 +12,8 @@ public class CommentEdit {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "comment_id", referencedColumnName = "id", nullable = false)
+    @OneToOne()
+    @JoinColumn(name = "comment_id", referencedColumnName = "id", nullable = false, unique = true)
     private Comment comment;
 
     @Column(nullable = false)
@@ -25,6 +25,12 @@ public class CommentEdit {
     @Column(nullable = false)
     private Instant createdAt;
 
+    @Column(nullable = false)
+    private Instant updatedAt;
+
+    @Column(nullable = false)
+    private Boolean declined;
+
     protected CommentEdit() {
     }
 
@@ -33,6 +39,8 @@ public class CommentEdit {
         this.message = message;
         this.rating = rating;
         this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+        this.declined = false;
     }
 
     public UUID getId() {
@@ -73,5 +81,21 @@ public class CommentEdit {
 
     public void setComment(Comment comment) {
         this.comment = comment;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public Boolean getDeclined() {
+        return declined;
+    }
+
+    public void setDeclined(Boolean declined) {
+        this.declined = declined;
     }
 }

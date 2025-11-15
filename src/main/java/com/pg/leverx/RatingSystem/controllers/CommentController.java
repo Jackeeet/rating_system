@@ -34,6 +34,13 @@ public class CommentController {
         return this.commentService.createCommentForSeller(sellerId, comment);
     }
 
+    @PutMapping(value = "/{sellerId}/comments/{commentId}")
+    public CommentResponse updateComment(
+            @PathVariable UUID sellerId, @PathVariable UUID commentId, @RequestBody CommentRequest edit
+    ) {
+        return this.commentService.updateCommentForSeller(sellerId, commentId, edit);
+    }
+
     @DeleteMapping(value = "/{sellerId}/comments/{commentId}")
     public void deleteComment(@PathVariable UUID sellerId, @PathVariable UUID commentId) {
         this.commentService.deleteCommentForSeller(sellerId, commentId);

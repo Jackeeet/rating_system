@@ -5,11 +5,12 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface CommentRepository extends CrudRepository<Comment, UUID> {
-    boolean existsBySellerIdAndAuthorId(UUID sellerId, UUID authorId);
+    Optional<Comment> findBySellerIdAndAuthorId(UUID sellerId, UUID authorId);
 
     List<Comment> findAllBySellerIdAndApproved(UUID sellerId, Boolean verified);
 }

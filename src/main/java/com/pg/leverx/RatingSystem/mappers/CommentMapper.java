@@ -3,6 +3,7 @@ package com.pg.leverx.RatingSystem.mappers;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
+import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;
 import org.springframework.stereotype.Component;
 
@@ -38,5 +39,17 @@ public class CommentMapper {
 
     public List<CommentResponse> toCommentResponseList(List<Comment> comments) {
         return comments.stream().map(this::toCommentResponse).toList();
+    }
+
+    public CommentResponse toEditedCommentResponse(Comment comment, CommentEdit edit) {
+        if (comment == null || edit == null) {
+            throw new IllegalArgumentException("Expected both comment and edit to be non-null");
+        }
+
+        return new CommentResponse(
+                comment.getId(), this.userMapper.toUserResponse(comment.getSeller()),
+                edit.getMessage(), edit.getRating(),
+                this.userMapper.toUserResponse(comment.getAuthor()), null
+        );
     }
 }

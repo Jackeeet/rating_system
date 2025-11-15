@@ -1,5 +1,6 @@
 package com.pg.leverx.RatingSystem.models.comment;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.pg.leverx.RatingSystem.models.user.User;
 import jakarta.persistence.*;
 
@@ -25,7 +26,7 @@ public class Comment {
     private String message;
 
     @Column(nullable = false)
-    private int rating;
+    private Integer rating;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "author_id")
@@ -37,23 +38,24 @@ public class Comment {
     @Column(nullable = false)
     private Instant updatedAt;
 
-    @Column(nullable = false)
-    private boolean verified;
+    @Column()
+    private Boolean approved;
 
-    @OneToOne(mappedBy = "comment")
+    @OneToOne(mappedBy = "comment", fetch = FetchType.EAGER)
+    @JsonIgnore
     private CommentEdit commentEdit;
 
     protected Comment() {
     }
 
-    public Comment(User seller, User author, String message, int rating, boolean verified) {
+    public Comment(User seller, User author, String message, Integer rating) {
         this.seller = seller;
         this.author = author;
         this.message = message;
         this.rating = rating;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
-        this.verified = verified;
+        this.approved = null;
     }
 
     public UUID getId() {
@@ -112,12 +114,12 @@ public class Comment {
         this.updatedAt = updatedAt;
     }
 
-    public boolean isVerified() {
-        return verified;
+    public Boolean getApproved() {
+        return approved;
     }
 
-    public void setVerified(boolean verified) {
-        this.verified = verified;
+    public void setApproved(Boolean approved) {
+        this.approved = approved;
     }
 
     public CommentEdit getCommentEdit() {

@@ -1,5 +1,6 @@
 package com.pg.leverx.RatingSystem.models.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.game.Game;
 import com.pg.leverx.RatingSystem.models.game.GameObject;
@@ -25,6 +26,7 @@ public class User {
     private String email;
 
     @Column(nullable = false)
+    @JsonIgnore
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -34,8 +36,8 @@ public class User {
     @Column(nullable = false)
     private Instant createdAt;
 
-    @Column(nullable = false)
-    private boolean verified;
+    @Column
+    private Boolean approved;
 
     @ManyToMany
     @JoinTable(
@@ -43,30 +45,32 @@ public class User {
             joinColumns = @JoinColumn(name = "seller_id"),
             inverseJoinColumns = @JoinColumn(name = "game_id")
     )
+    @JsonIgnore
     private Set<Game> games;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<GameObject> gameObjects = new ArrayList<>();
 
     @OneToMany(mappedBy = "seller", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Comment> receivedComments = new ArrayList<>();
 
     @OneToMany(mappedBy = "author", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Comment> authoredComments = new ArrayList<>();
 
-    private User() {
+    protected User() {
     }
 
-    public User(String firstName, String lastName,
-                String email, String password,
-                UserRole role, boolean verified) {
+    public User(String firstName, String lastName, String email, String password, UserRole role) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.role = role;
         this.createdAt = Instant.now();
-        this.verified = verified;
+        this.approved = null;
     }
 
     public UUID getId() {
@@ -125,12 +129,12 @@ public class User {
         this.createdAt = createdAt;
     }
 
-    public boolean isVerified() {
-        return verified;
+    public Boolean isApproved() {
+        return approved;
     }
 
-    public void setVerified(boolean verified) {
-        this.verified = verified;
+    public void setApproved(Boolean approved) {
+        this.approved = approved;
     }
 
     public Set<Game> getGames() {

@@ -74,9 +74,11 @@ public class CommentServiceTests {
 
     @BeforeEach
     void setUp() {
+        UserMapper userMapper = new UserMapper();
         commentService = new CommentService(
-                userRepository, commentRepository, commentEditRepository,
-                new CommentMapper(new UserMapper())
+                new UserService(userRepository, userMapper),
+                commentRepository, commentEditRepository,
+                new CommentMapper(userMapper)
         );
     }
 

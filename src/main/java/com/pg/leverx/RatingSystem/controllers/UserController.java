@@ -16,18 +16,18 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping(value = "/")
+    @GetMapping(value = "")
     public List<UserResponse> getUsers(@RequestParam(required = false) Boolean approved) {
         return this.userService.getUsers(approved);
-    }
-
-    @GetMapping(value = "/sellers")
-    public List<UserResponse> getSellers() {
-        return this.userService.getApprovedSellers();
     }
 
     @PatchMapping(value = "/{userId}/verify")
     public UserResponse verifyUser(@PathVariable UUID userId, @RequestParam Boolean approved) {
         return this.userService.verifyUser(userId, approved);
+    }
+
+    @GetMapping(value = "/sellers")
+    public List<UserResponse> getSellers() {
+        return this.userService.getApprovedSellers();
     }
 }

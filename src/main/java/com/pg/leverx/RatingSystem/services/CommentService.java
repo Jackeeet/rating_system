@@ -6,10 +6,8 @@ import com.pg.leverx.RatingSystem.mappers.CommentMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;
-import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentEditRepository;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
-import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -21,16 +19,16 @@ import java.util.function.Supplier;
 
 @Service
 public class CommentService {
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final CommentRepository commentRepository;
     private final CommentEditRepository commentEditRepository;
     private final CommentMapper commentMapper;
 
     public CommentService(
-            UserRepository userRepository, CommentRepository commentRepository,
+            UserService userService, CommentRepository commentRepository,
             CommentEditRepository commentEditRepository, CommentMapper commentMapper
     ) {
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.commentRepository = commentRepository;
         this.commentEditRepository = commentEditRepository;
         this.commentMapper = commentMapper;
@@ -57,14 +55,11 @@ public class CommentService {
 
     @Transactional
     public CommentResponse createCommentForSeller(UUID sellerId, CommentRequest commentRequest) {
-        User seller = tryGetSeller(sellerId);
+        User seller = this.userService.tryGetSeller(sellerId);
         UUID authorId = commentRequest.authorId();
         User author = null;
         if (authorId != null) {
-            author = this.userRepository.findById(authorId).orElseThrow(
-                    () -> new IllegalArgumentException("User with id " + authorId + " does not exist")
-            );
-
+            author = this.userService.tryGetById(authorId);
             // each authenticated user can only leave 1 comment per seller. If a comment from this user
             // already exists, we replace its data with the provided info and re-verify it
             Optional<Comment> existingComment = this.commentRepository.findBySellerIdAndAuthorId(sellerId, authorId);
@@ -195,19 +190,6 @@ public class CommentService {
         // todo: check that current user is the author
 
         this.commentRepository.deleteById(commentId);
-    }
-
-    private User tryGetSeller(UUID sellerId) {
-        Optional<User> seller = this.userRepository.findById(sellerId);
-        if (seller.isEmpty()) {
-            throw new IllegalArgumentException("User with id " + sellerId + " not found");
-        }
-
-        if (seller.get().getRole() != UserRole.SELLER) {
-            throw new IllegalArgumentException("User with id " + sellerId + " is not a seller");
-        }
-
-        return seller.get();
     }
 
     private static void checkSellerIdMatch(UUID sellerId, Comment comment) {

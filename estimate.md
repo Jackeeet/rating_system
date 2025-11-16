@@ -22,10 +22,10 @@
 ## Testing
 
 1) Setting up a testing environment: 1h
-2) Unit tests for seller rating calculation: 2h
-3) Unit tests for seller filtering: 2h
-4) Integration tests for main endpoints: 8h
-5) Integration tests for email: 8h
+2) Unit tests for comment verification: 2h
+3) Integration tests for seller rating calculation: 4h
+4) Unit tests for password updating: 2h
+5) Integration tests for email: 6h
 
 ## Task Completion Order
 
@@ -36,12 +36,12 @@
 - DEV-2: done
 - DEV-3: done
 - DEV-4: done
-- TEST-1:
-- TEST-2:
+- TEST-1: done
+- TEST-2: done
 - DEV-5:
+- TEST-3:
 - DEV-6:
 - DEV-7:
-- TEST-3:
 - DEV-8:
 - DEV-9:
 - DEV-10:

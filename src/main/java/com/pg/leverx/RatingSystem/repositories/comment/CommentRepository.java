@@ -12,5 +12,5 @@ import java.util.UUID;
 public interface CommentRepository extends CrudRepository<Comment, UUID> {
     Optional<Comment> findBySellerIdAndAuthorId(UUID sellerId, UUID authorId);
 
-    List<Comment> findAllBySellerIdAndApproved(UUID sellerId, Boolean verified);
+    List<Comment> findAllBySellerIdAndApproved(UUID sellerId, Boolean approved);
 }

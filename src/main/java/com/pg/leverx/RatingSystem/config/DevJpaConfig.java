@@ -18,6 +18,8 @@ import java.util.Properties;
 
 @Configuration
 @Profile("dev")
+@EnableTransactionManagement
+@EnableJpaRepositories(basePackages = "com.pg.leverx.RatingSystem.repositories")
 public class DevJpaConfig {
     @Bean
     DriverManagerDataSource dataSource() {

@@ -2,6 +2,7 @@ package com.pg.leverx.RatingSystem.services;
 
 import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
+import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
 import com.pg.leverx.RatingSystem.mappers.CommentMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
@@ -200,7 +201,7 @@ public class CommentService {
         }
     }
 
-    private Supplier<IllegalArgumentException> noCommentFoundException(UUID commentId) {
-        return () -> new IllegalArgumentException("Comment with id " + commentId + " not found");
+    private Supplier<NotFoundException> noCommentFoundException(UUID commentId) {
+        return () -> new NotFoundException("Comment", commentId);
     }
 }

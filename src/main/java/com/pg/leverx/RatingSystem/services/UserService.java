@@ -1,6 +1,7 @@
 package com.pg.leverx.RatingSystem.services;
 
 import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
+import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
 import com.pg.leverx.RatingSystem.mappers.UserMapper;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.models.user.UserRole;
@@ -21,9 +22,7 @@ public class UserService {
     }
 
     public User tryGetById(UUID id) {
-        return this.userRepository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("User with id " + id + " not found")
-        );
+        return this.userRepository.findById(id).orElseThrow(() -> new NotFoundException("User", id));
     }
 
     public void checkSeller(User maybeSeller) {
@@ -56,9 +55,7 @@ public class UserService {
             throw new IllegalArgumentException("Expected 'approved' to be true or false");
         }
 
-        User user = this.userRepository.findById(userId).orElseThrow(
-                () -> new IllegalArgumentException("User with id " + userId + " does not exist")
-        );
+        User user = this.userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User", userId));
 
         if (user.isApproved() != null) {
             throw new IllegalArgumentException("User " + user.getId() + " is already verified");

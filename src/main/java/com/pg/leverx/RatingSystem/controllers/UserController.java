@@ -1,6 +1,8 @@
 package com.pg.leverx.RatingSystem.controllers;
 
+import com.pg.leverx.RatingSystem.dtos.rating.RatingResponse;
 import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
+import com.pg.leverx.RatingSystem.services.RatingService;
 import com.pg.leverx.RatingSystem.services.UserService;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,9 +13,11 @@ import java.util.UUID;
 @RequestMapping("/users")
 public class UserController {
     private final UserService userService;
+    private final RatingService ratingService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, RatingService ratingService) {
         this.userService = userService;
+        this.ratingService = ratingService;
     }
 
     @GetMapping(value = "")
@@ -29,5 +33,16 @@ public class UserController {
     @GetMapping(value = "/sellers")
     public List<UserResponse> getSellers() {
         return this.userService.getApprovedSellers();
+    }
+
+    @GetMapping(value="/sellers/ratings")
+    public List<RatingResponse> getSellersRatings() {
+        return this.ratingService.calculateSellersRatings();
+    }
+
+
+    @GetMapping(value = "/sellers/{sellerId}/rating")
+    public RatingResponse getSellerRating(@PathVariable UUID sellerId) {
+        return this.ratingService.calculateSellerRating(sellerId);
     }
 }

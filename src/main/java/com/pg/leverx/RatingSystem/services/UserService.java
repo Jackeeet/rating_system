@@ -8,7 +8,6 @@ import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,17 +26,16 @@ public class UserService {
         );
     }
 
+    public void checkSeller(User maybeSeller) {
+        if (maybeSeller.getRole() != UserRole.SELLER) {
+            throw new IllegalArgumentException("User with id " + maybeSeller.getId() + " is not a seller");
+        }
+    }
+
     public User tryGetSeller(UUID sellerId) {
-        Optional<User> seller = this.userRepository.findById(sellerId);
-        if (seller.isEmpty()) {
-            throw new IllegalArgumentException("User with id " + sellerId + " not found");
-        }
-
-        if (seller.get().getRole() != UserRole.SELLER) {
-            throw new IllegalArgumentException("User with id " + sellerId + " is not a seller");
-        }
-
-        return seller.get();
+        User maybeSeller = this.tryGetById(sellerId);
+        checkSeller(maybeSeller);
+        return maybeSeller;
     }
 
     public List<UserResponse> getUsers(Boolean approved) {

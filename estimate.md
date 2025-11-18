@@ -38,8 +38,8 @@
 - DEV-4: done
 - TEST-1: done
 - TEST-2: done
-- DEV-5:
-- TEST-3:
+- DEV-5: done
+- TEST-3: done
 - DEV-6:
 - DEV-7:
 - DEV-8:

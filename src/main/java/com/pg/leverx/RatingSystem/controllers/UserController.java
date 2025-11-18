@@ -35,11 +35,12 @@ public class UserController {
         return this.userService.getApprovedSellers();
     }
 
-    @GetMapping(value="/sellers/ratings")
-    public List<RatingResponse> getSellersRatings() {
-        return this.ratingService.calculateSellersRatings();
+    @GetMapping(value = "/sellers/ratings")
+    public List<RatingResponse> getSellersRatings(
+            @RequestParam(required = false) Boolean top, @RequestParam(required = false) Integer max
+    ) {
+        return this.ratingService.calculateSellersRatings(top, max);
     }
-
 
     @GetMapping(value = "/sellers/{sellerId}/rating")
     public RatingResponse getSellerRating(@PathVariable UUID sellerId) {

@@ -67,7 +67,7 @@ public class RatingIntegrationTests {
 
     @Test
     @Sql("/sql/insert_one_seller.sql")
-    void getSellerRating_whenSellerHasNoComments_returnsNullRatingZeroComments() throws Exception {
+    void getSellerRating_whenSellerHasNoComments_returnsZeroRatingZeroComments() throws Exception {
         UUID sellerId = UUID.fromString("3277e8f2-79e8-4ce6-b1a3-22cc15d976fc");
 
         MvcResult result = mockMvc.perform(get(getSellerEndpoint(sellerId)))
@@ -78,7 +78,7 @@ public class RatingIntegrationTests {
         );
 
         assertEquals(sellerId, rr.user().id());
-        assertNull(rr.rating());
+        assertEquals(0.0, rr.rating());
         assertEquals(0, rr.commentCount());
     }
 
@@ -150,7 +150,7 @@ public class RatingIntegrationTests {
         assertEquals(4.0, rr.get(1).rating());
         assertEquals(1, rr.get(1).commentCount());
 
-        assertNull(rr.getLast().rating());
+        assertEquals(0.0, rr.getLast().rating());
         assertEquals(0, rr.getLast().commentCount());
     }
 }

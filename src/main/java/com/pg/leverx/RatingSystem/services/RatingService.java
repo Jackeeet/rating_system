@@ -4,6 +4,9 @@ import com.pg.leverx.RatingSystem.dtos.rating.RatingResponse;
 import com.pg.leverx.RatingSystem.mappers.UserMapper;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,8 +36,15 @@ public class RatingService {
         );
     }
 
-    public List<RatingResponse> calculateSellersRatings() {
-        return this.userRepository.getSellersRatings().stream().map(t ->
+    public List<RatingResponse> calculateSellersRatings(Boolean top, Integer maxCount) {
+        Sort sort = Boolean.TRUE.equals(top) ? Sort.by(
+                Sort.Order.desc("rating"), Sort.Order.desc("commentCount")
+        ) : Sort.unsorted();
+
+        Pageable pageable = (maxCount != null) ?
+                PageRequest.of(0, maxCount, sort) : Pageable.unpaged(sort);
+
+        return this.userRepository.getSellersRatings(pageable).stream().map(t ->
                 new RatingResponse(
                         this.userMapper.toUserResponse(t.get("seller", User.class)),
                         t.get("rating", Double.class),

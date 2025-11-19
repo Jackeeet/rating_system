@@ -41,7 +41,7 @@
 - DEV-5: done
 - TEST-3: done
 - DEV-6: done
-- DEV-7:
+- DEV-7: done
 - DEV-8:
 - DEV-9:
 - DEV-10:

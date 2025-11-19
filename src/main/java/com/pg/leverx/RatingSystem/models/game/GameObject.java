@@ -21,7 +21,7 @@ public class GameObject {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User seller;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "game_id", nullable = false)
@@ -36,10 +36,10 @@ public class GameObject {
     protected GameObject() {
     }
 
-    public GameObject(String title, String text, User user, Game game) {
+    public GameObject(String title, String text, User seller, Game game) {
         this.title = title;
         this.text = text;
-        this.user = user;
+        this.seller = seller;
         this.game = game;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
@@ -69,12 +69,12 @@ public class GameObject {
         this.text = text;
     }
 
-    public User getUser() {
-        return user;
+    public User getSeller() {
+        return seller;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setSeller(User seller) {
+        this.seller = seller;
     }
 
     public Game getGame() {

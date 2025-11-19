@@ -2,7 +2,6 @@ package com.pg.leverx.RatingSystem.models.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
-import com.pg.leverx.RatingSystem.models.game.Game;
 import com.pg.leverx.RatingSystem.models.game.GameObject;
 import jakarta.persistence.*;
 
@@ -22,7 +21,7 @@ public class User {
     @Column()
     private String lastName;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     @Column(nullable = false)
@@ -39,16 +38,7 @@ public class User {
     @Column
     private Boolean approved;
 
-    @ManyToMany
-    @JoinTable(
-            name = "seller_game",
-            joinColumns = @JoinColumn(name = "seller_id"),
-            inverseJoinColumns = @JoinColumn(name = "game_id")
-    )
-    @JsonIgnore
-    private Set<Game> games;
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "seller", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<GameObject> gameObjects = new ArrayList<>();
 
@@ -135,14 +125,6 @@ public class User {
 
     public void setApproved(Boolean approved) {
         this.approved = approved;
-    }
-
-    public Set<Game> getGames() {
-        return games;
-    }
-
-    public void setGames(Set<Game> games) {
-        this.games = games;
     }
 
     public List<GameObject> getGameObjects() {

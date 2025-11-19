@@ -1,6 +1,5 @@
 package com.pg.leverx.RatingSystem.models.game;
 
-import com.pg.leverx.RatingSystem.models.user.User;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -11,10 +10,10 @@ public class Game {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String title;
 
-    @Column()
+    @Column(nullable = false)
     private String description;
 
     @ManyToMany
@@ -25,10 +24,7 @@ public class Game {
     )
     private Set<GameCategory> categories = new HashSet<>();
 
-    @ManyToMany(mappedBy = "games")
-    private Set<User> sellers;
-
-    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "game")
     private List<GameObject> gameObjects = new ArrayList<>();
 
     protected Game() {
@@ -71,19 +67,16 @@ public class Game {
         this.categories = categories;
     }
 
+    public void addCategory(GameCategory category) {
+        this.categories.add(category);
+        category.getGames().add(this);
+    }
+
     public List<GameObject> getGameObjects() {
         return gameObjects;
     }
 
     public void setGameObjects(List<GameObject> gameObjects) {
         this.gameObjects = gameObjects;
-    }
-
-    public Set<User> getSellers() {
-        return sellers;
-    }
-
-    public void setSellers(Set<User> sellers) {
-        this.sellers = sellers;
     }
 }

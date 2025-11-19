@@ -1,4 +1,4 @@
-package com.pg.leverx.RatingSystem.mappers;
+package com.pg.leverx.RatingSystem.mappers.user;
 
 import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
 import com.pg.leverx.RatingSystem.models.user.User;

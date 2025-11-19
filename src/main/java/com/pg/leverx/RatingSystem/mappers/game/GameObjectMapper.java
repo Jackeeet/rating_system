@@ -1,7 +1,7 @@
 package com.pg.leverx.RatingSystem.mappers.game;
 
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
-import com.pg.leverx.RatingSystem.mappers.UserMapper;
+import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.game.GameObject;
 import org.springframework.stereotype.Component;
 

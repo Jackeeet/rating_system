@@ -1,4 +1,4 @@
-package com.pg.leverx.RatingSystem.services;
+package com.pg.leverx.RatingSystem.services.game;
 
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectRequest;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
@@ -8,6 +8,7 @@ import com.pg.leverx.RatingSystem.models.game.Game;
 import com.pg.leverx.RatingSystem.models.game.GameObject;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.repositories.game.GameObjectRepository;
+import com.pg.leverx.RatingSystem.services.user.UserService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

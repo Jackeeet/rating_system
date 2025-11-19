@@ -1,8 +1,9 @@
 package com.pg.leverx.RatingSystem.services;
 
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
-import com.pg.leverx.RatingSystem.mappers.CommentMapper;
-import com.pg.leverx.RatingSystem.mappers.UserMapper;
+import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
+import com.pg.leverx.RatingSystem.mappers.comment.CommentMapper;
+import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;
@@ -10,6 +11,8 @@ import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentEditRepository;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
+import com.pg.leverx.RatingSystem.services.comment.CommentService;
+import com.pg.leverx.RatingSystem.services.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -136,12 +139,12 @@ public class CommentServiceTests {
     }
 
     @Test
-    void verifyCommentForSeller_whenCommentNotFound_throwsIllegalArgumentException() {
+    void verifyCommentForSeller_whenCommentNotFound_throwsNotFoundException() {
         UUID nonExistentCommentId = UUID.randomUUID();
         when(commentRepository.findById(nonExistentCommentId)).thenReturn(Optional.empty());
 
         assertThrows(
-                IllegalArgumentException.class,
+                NotFoundException.class,
                 () -> commentService.verifyCommentForSeller(UUID.randomUUID(), nonExistentCommentId, true)
         );
     }

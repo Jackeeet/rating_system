@@ -1,14 +1,15 @@
-package com.pg.leverx.RatingSystem.services;
+package com.pg.leverx.RatingSystem.services.comment;
 
 import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
-import com.pg.leverx.RatingSystem.mappers.CommentMapper;
+import com.pg.leverx.RatingSystem.mappers.comment.CommentMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentEditRepository;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
+import com.pg.leverx.RatingSystem.services.user.UserService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

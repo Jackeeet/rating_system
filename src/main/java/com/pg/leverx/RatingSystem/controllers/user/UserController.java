@@ -1,9 +1,9 @@
-package com.pg.leverx.RatingSystem.controllers;
+package com.pg.leverx.RatingSystem.controllers.user;
 
 import com.pg.leverx.RatingSystem.dtos.rating.RatingResponse;
 import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
-import com.pg.leverx.RatingSystem.services.RatingService;
-import com.pg.leverx.RatingSystem.services.UserService;
+import com.pg.leverx.RatingSystem.services.rating.RatingService;
+import com.pg.leverx.RatingSystem.services.user.UserService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

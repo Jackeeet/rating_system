@@ -1,4 +1,4 @@
-package com.pg.leverx.RatingSystem.services;
+package com.pg.leverx.RatingSystem.services.game;
 
 import com.pg.leverx.RatingSystem.dtos.game.GameCategoryRequest;
 import com.pg.leverx.RatingSystem.dtos.game.GameRequest;

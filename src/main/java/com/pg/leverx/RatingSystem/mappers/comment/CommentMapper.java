@@ -1,7 +1,8 @@
-package com.pg.leverx.RatingSystem.mappers;
+package com.pg.leverx.RatingSystem.mappers.comment;
 
 import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
+import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;

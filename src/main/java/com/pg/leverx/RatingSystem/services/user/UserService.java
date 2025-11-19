@@ -1,8 +1,8 @@
-package com.pg.leverx.RatingSystem.services;
+package com.pg.leverx.RatingSystem.services.user;
 
 import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
-import com.pg.leverx.RatingSystem.mappers.UserMapper;
+import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;

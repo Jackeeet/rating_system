@@ -1,9 +1,10 @@
-package com.pg.leverx.RatingSystem.services;
+package com.pg.leverx.RatingSystem.services.rating;
 
 import com.pg.leverx.RatingSystem.dtos.rating.RatingResponse;
-import com.pg.leverx.RatingSystem.mappers.UserMapper;
+import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
+import com.pg.leverx.RatingSystem.services.user.UserService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;

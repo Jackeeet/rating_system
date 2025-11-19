@@ -1,8 +1,8 @@
-package com.pg.leverx.RatingSystem.controllers;
+package com.pg.leverx.RatingSystem.controllers.game;
 
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectRequest;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
-import com.pg.leverx.RatingSystem.services.GameObjectService;
+import com.pg.leverx.RatingSystem.services.game.GameObjectService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

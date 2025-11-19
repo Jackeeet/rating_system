@@ -1,8 +1,8 @@
-package com.pg.leverx.RatingSystem.controllers;
+package com.pg.leverx.RatingSystem.controllers.comment;
 
 import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
-import com.pg.leverx.RatingSystem.services.CommentService;
+import com.pg.leverx.RatingSystem.services.comment.CommentService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

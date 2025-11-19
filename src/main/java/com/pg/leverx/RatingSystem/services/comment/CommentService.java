@@ -7,7 +7,6 @@ import com.pg.leverx.RatingSystem.mappers.comment.CommentMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;
-import com.pg.leverx.RatingSystem.repositories.comment.CommentEditRepository;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
 import com.pg.leverx.RatingSystem.services.user.UserService;
 import jakarta.transaction.Transactional;
@@ -22,17 +21,17 @@ import java.util.function.Supplier;
 @Service
 public class CommentService {
     private final UserService userService;
+    private final CommentEditService editService;
     private final CommentRepository commentRepository;
-    private final CommentEditRepository commentEditRepository;
     private final CommentMapper commentMapper;
 
     public CommentService(
-            UserService userService, CommentRepository commentRepository,
-            CommentEditRepository commentEditRepository, CommentMapper commentMapper
+            UserService userService, CommentEditService editService,
+            CommentRepository commentRepository, CommentMapper commentMapper
     ) {
         this.userService = userService;
+        this.editService = editService;
         this.commentRepository = commentRepository;
-        this.commentEditRepository = commentEditRepository;
         this.commentMapper = commentMapper;
     }
 
@@ -67,11 +66,7 @@ public class CommentService {
             Optional<Comment> existingComment = this.commentRepository.findBySellerIdAndAuthorId(sellerId, authorId);
             if (existingComment.isPresent()) {
                 // we are replacing the comment. If there was an unverified/declined edit, it is not relevant anymore.
-                CommentEdit edit = existingComment.get().getCommentEdit();
-                if (edit != null) {
-                    this.commentEditRepository.deleteById(edit.getId());
-                }
-
+                this.editService.deleteIfExists(existingComment.get().getCommentEdit());
                 Comment updatedComment = this.commentMapper.fromCommentRequest(commentRequest, seller, author);
                 updatedComment.setId(existingComment.get().getId());
                 updatedComment = this.commentRepository.save(updatedComment);
@@ -116,9 +111,8 @@ public class CommentService {
 
         // the comment is approved, and the edit has not been verified - we're now verifying the edit
         if (!approved) {
+            this.editService.declineEdit(edit);
             // edit is declined - comment stays as-is
-            edit.setDeclined(true);
-            CommentEdit _ = this.commentEditRepository.save(edit);
             return this.commentMapper.toCommentResponse(comment);
         }
 
@@ -129,7 +123,7 @@ public class CommentService {
         comment.setApproved(true);
         comment.setCommentEdit(null);
         Comment updatedComment = this.commentRepository.save(comment);
-        this.commentEditRepository.deleteById(edit.getId());
+        this.editService.deleteIfExists(edit);
         return this.commentMapper.toCommentResponse(updatedComment);
     }
 
@@ -164,20 +158,13 @@ public class CommentService {
 
         if (original.getCommentEdit() != null) {
             // the comment already has an edit - it is not yet verified or it is declined, we can update it
-            CommentEdit existingEdit = original.getCommentEdit();
-            existingEdit.setMessage(edit.message());
-            existingEdit.setRating(edit.rating());
-            existingEdit.setUpdatedAt(Instant.now());
-            existingEdit.setDeclined(false);
-            CommentEdit newEdit = this.commentEditRepository.save(existingEdit);
+            CommentEdit newEdit = this.editService.updateEdit(original.getCommentEdit(), edit);
             // returning a CommentResponse that corresponds to the state of the comment as if the edit was approved
             return this.commentMapper.toEditedCommentResponse(original, newEdit);
         }
 
         // the original comment doesn't have an edit - we can safely create it
-        CommentEdit newEdit = this.commentEditRepository.save(
-                new CommentEdit(original, edit.message(), edit.rating())
-        );
+        CommentEdit newEdit = this.editService.createEdit(original, edit);
         return this.commentMapper.toEditedCommentResponse(original, newEdit);
     }
 

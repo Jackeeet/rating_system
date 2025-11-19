@@ -11,6 +11,7 @@ import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentEditRepository;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
+import com.pg.leverx.RatingSystem.services.comment.CommentEditService;
 import com.pg.leverx.RatingSystem.services.comment.CommentService;
 import com.pg.leverx.RatingSystem.services.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,8 +81,8 @@ public class CommentServiceTests {
         UserMapper userMapper = new UserMapper();
         commentService = new CommentService(
                 new UserService(userRepository, userMapper),
-                commentRepository, commentEditRepository,
-                new CommentMapper(userMapper)
+                new CommentEditService(commentEditRepository),
+                commentRepository, new CommentMapper(userMapper)
         );
     }
 

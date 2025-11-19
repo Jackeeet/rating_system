@@ -37,9 +37,16 @@ public class UserController {
 
     @GetMapping(value = "/sellers/ratings")
     public List<RatingResponse> getSellersRatings(
-            @RequestParam(required = false) Boolean top, @RequestParam(required = false) Integer max
+            @RequestParam(required = false) Boolean top,
+            @RequestParam(required = false) Integer maxSellers,
+            @RequestParam(required = false) Double minRating,
+            @RequestParam(required = false) Double maxRating,
+            @RequestParam(required = false) UUID gameId,
+            @RequestParam(required = false) UUID categoryId
     ) {
-        return this.ratingService.calculateSellersRatings(top, max);
+        return this.ratingService.calculateSellersRatings(
+                top, maxSellers, minRating, maxRating, gameId, categoryId
+        );
     }
 
     @GetMapping(value = "/sellers/{sellerId}/rating")

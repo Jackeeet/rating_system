@@ -16,7 +16,7 @@ public class UserMapper {
         return new UserResponse(
                 user.getId(), user.getFirstName(),
                 user.getLastName(), user.getEmail(),
-                user.getRole(), user.isApproved()
+                user.getRole(), user.getEnabled(), user.isApproved()
         );
     }
 

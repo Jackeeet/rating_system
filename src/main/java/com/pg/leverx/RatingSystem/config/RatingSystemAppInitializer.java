@@ -6,6 +6,7 @@ import jakarta.servlet.ServletRegistration;
 import org.springframework.web.WebApplicationInitializer;
 import org.springframework.web.context.ContextLoaderListener;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.web.filter.DelegatingFilterProxy;
 import org.springframework.web.servlet.DispatcherServlet;
 
 public class RatingSystemAppInitializer implements WebApplicationInitializer {
@@ -16,12 +17,20 @@ public class RatingSystemAppInitializer implements WebApplicationInitializer {
         context.register(AppConfig.class);
         context.register(JpaConfig.class);
         context.register(WebMvcConfig.class);
+        context.register(SecurityConfig.class);
+        context.register(CacheConfig.class);
 
         servletContext.addListener(new ContextLoaderListener(context));
 
-        DispatcherServlet servlet = new DispatcherServlet(context);
-        ServletRegistration.Dynamic registration = servletContext.addServlet("app", servlet);
-        registration.setLoadOnStartup(1);
-        registration.addMapping("/");
+        ServletRegistration.Dynamic servlet = servletContext.addServlet(
+                "app", new DispatcherServlet(context)
+        );
+        servlet.setLoadOnStartup(1);
+        servlet.addMapping("/");
+
+        servletContext.addFilter(
+                "securityFilter",
+                new DelegatingFilterProxy("springSecurityFilterChain")
+        ).addMappingForUrlPatterns(null, false, "/*");
     }
 }

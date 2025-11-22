@@ -1,8 +1,7 @@
 package com.pg.leverx.RatingSystem.services.user;
 
-import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
+import com.pg.leverx.RatingSystem.exceptions.AlreadyExistsException;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
-import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
@@ -14,15 +13,22 @@ import java.util.UUID;
 @Service
 public class UserService {
     private final UserRepository userRepository;
-    private final UserMapper userMapper;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper) {
+    public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.userMapper = userMapper;
     }
 
     public User tryGetById(UUID id) {
         return this.userRepository.findById(id).orElseThrow(() -> new NotFoundException("User", id));
+    }
+
+    public boolean existsByEmail(String email) {
+        return this.userRepository.existsByEmail(email);
+    }
+
+    public User tryGetByEmail(String email) {
+        return this.userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User", "email", email));
     }
 
     public void checkSeller(User maybeSeller) {
@@ -37,20 +43,32 @@ public class UserService {
         return maybeSeller;
     }
 
-    public List<UserResponse> getUsers(Boolean approved) {
-        if (approved == null) {
-            // todo: check that current user is admin before showing unverified users
+    public List<User> getUsers(Boolean approved) {
+        return userRepository.findAllByApproved(approved);
+    }
+
+    public List<User> getApprovedSellers() {
+        return userRepository.findAllByRoleAndApproved(UserRole.SELLER, true);
+    }
+
+    public User createUser(
+            String firstName, String lastName,
+            String email, String encodedPassword,
+            UserRole role
+    ) {
+        if (this.existsByEmail(email)) {
+            throw new AlreadyExistsException("User", "email", email);
         }
 
-        return userMapper.toUserResponseList(userRepository.findAllByApproved(approved));
+        User user = new User(firstName, lastName, email, encodedPassword, role);
+        return this.userRepository.save(user);
     }
 
-    public List<UserResponse> getApprovedSellers() {
-        List<User> approvedSellers = userRepository.findAllByRoleAndApproved(UserRole.SELLER, true);
-        return userMapper.toUserResponseList(approvedSellers);
+    public User updateUser(User user) {
+        return this.userRepository.save(user);
     }
 
-    public UserResponse verifyUser(UUID userId, Boolean approved) {
+    public User verifyUser(UUID userId, Boolean approved) {
         if (approved == null) {
             throw new IllegalArgumentException("Expected 'approved' to be true or false");
         }
@@ -62,6 +80,6 @@ public class UserService {
         }
 
         user.setApproved(approved);
-        return this.userMapper.toUserResponse(this.userRepository.save(user));
+        return this.userRepository.save(user);
     }
 }

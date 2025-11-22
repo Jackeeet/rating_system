@@ -2,9 +2,7 @@ package com.pg.leverx.RatingSystem.integration;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pg.leverx.RatingSystem.config.AppConfig;
-import com.pg.leverx.RatingSystem.config.TestJpaConfig;
-import com.pg.leverx.RatingSystem.config.WebMvcConfig;
+import com.pg.leverx.RatingSystem.config.*;
 import com.pg.leverx.RatingSystem.dtos.rating.RatingResponse;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +28,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ExtendWith(SpringExtension.class)
 @WebAppConfiguration
-@ContextConfiguration(classes = {AppConfig.class, TestJpaConfig.class, WebMvcConfig.class})
+@ContextConfiguration(classes = {
+        AppConfig.class, TestJpaConfig.class,
+        WebMvcConfig.class, SecurityConfig.class, TestCacheConfig.class
+})
 @Transactional
 public class RatingIntegrationTests {
     @Autowired

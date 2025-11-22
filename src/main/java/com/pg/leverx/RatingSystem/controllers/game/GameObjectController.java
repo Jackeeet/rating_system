@@ -2,13 +2,18 @@ package com.pg.leverx.RatingSystem.controllers.game;
 
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectRequest;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
+import com.pg.leverx.RatingSystem.security.AppUserDetails;
 import com.pg.leverx.RatingSystem.services.game.GameObjectService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
 @RestController
+@Validated
 @RequestMapping("/object")
 public class GameObjectController {
     private final GameObjectService gameObjectService;
@@ -23,7 +28,7 @@ public class GameObjectController {
     }
 
     @PostMapping(value = "")
-    public GameObjectResponse addGameObject(@RequestBody GameObjectRequest gameObject) {
+    public GameObjectResponse addGameObject(@Valid @RequestBody GameObjectRequest gameObject) {
         return this.gameObjectService.createGameObject(gameObject);
     }
 
@@ -34,13 +39,20 @@ public class GameObjectController {
 
     @PutMapping(value = "/{objectId}")
     public GameObjectResponse editGameObject(
-            @PathVariable UUID objectId, @RequestBody GameObjectRequest edit
+            @PathVariable UUID objectId,
+            @Valid @RequestBody GameObjectRequest edit,
+            @AuthenticationPrincipal AppUserDetails userDetails
     ) {
-        return this.gameObjectService.updateGameObject(objectId, edit);
+        UUID currentUserId = userDetails == null ? null : userDetails.user.getId();
+        return this.gameObjectService.updateGameObject(objectId, edit, currentUserId);
     }
 
     @DeleteMapping(value = "/{objectId}")
-    public void deleteGameObject(@PathVariable UUID objectId) {
-        this.gameObjectService.deleteGameObject(objectId);
+    public void deleteGameObject(
+            @PathVariable UUID objectId,
+            @AuthenticationPrincipal AppUserDetails userDetails
+    ) {
+        UUID currentUserId = userDetails == null ? null : userDetails.user.getId();
+        this.gameObjectService.deleteGameObject(objectId, currentUserId);
     }
 }

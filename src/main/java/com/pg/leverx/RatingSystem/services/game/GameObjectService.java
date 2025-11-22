@@ -3,6 +3,7 @@ package com.pg.leverx.RatingSystem.services.game;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectRequest;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
+import com.pg.leverx.RatingSystem.exceptions.WrongOwnerException;
 import com.pg.leverx.RatingSystem.mappers.game.GameObjectMapper;
 import com.pg.leverx.RatingSystem.models.game.Game;
 import com.pg.leverx.RatingSystem.models.game.GameObject;
@@ -67,10 +68,12 @@ public class GameObjectService {
     }
 
     @Transactional
-    public GameObjectResponse updateGameObject(UUID objectId, GameObjectRequest edit) {
+    public GameObjectResponse updateGameObject(UUID objectId, GameObjectRequest edit, UUID currentUserId) {
         GameObject original = this.gameObjectRepository.findById(objectId)
                 .orElseThrow(noGameObjectFoundException(objectId));
-        // todo: check that object belongs to current user
+        if (!original.getSeller().getId().equals(currentUserId)) {
+            throw new WrongOwnerException("GameObject", objectId, currentUserId);
+        }
 
         original.setTitle(edit.title());
         original.setText(edit.text());
@@ -81,10 +84,12 @@ public class GameObjectService {
         return this.gameObjectMapper.toGameObjectResponse(saved);
     }
 
-    public void deleteGameObject(UUID objectId) {
+    public void deleteGameObject(UUID objectId, UUID currentUserId) {
         GameObject object = this.gameObjectRepository.findById(objectId)
                 .orElseThrow(noGameObjectFoundException(objectId));
-        // todo: check that object belongs to current user
+        if (!object.getSeller().getId().equals(currentUserId)) {
+            throw new WrongOwnerException("GameObject", objectId, currentUserId);
+        }
 
         this.gameObjectRepository.deleteById(object.getId());
     }

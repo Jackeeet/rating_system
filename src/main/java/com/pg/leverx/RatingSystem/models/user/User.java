@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.game.GameObject;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.util.*;
@@ -35,6 +36,10 @@ public class User {
     @Column(nullable = false)
     private Instant createdAt;
 
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private Boolean enabled;
+
     @Column
     private Boolean approved;
 
@@ -60,6 +65,7 @@ public class User {
         this.password = password;
         this.role = role;
         this.createdAt = Instant.now();
+        this.enabled = false;
         this.approved = null;
     }
 
@@ -149,6 +155,14 @@ public class User {
 
     public void setReceivedComments(List<Comment> receivedComments) {
         this.receivedComments = receivedComments;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 }
 

@@ -2,12 +2,17 @@ package com.pg.leverx.RatingSystem.services.comment;
 
 import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
+import com.pg.leverx.RatingSystem.dtos.comment.CommentWithSellerRequest;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
+import com.pg.leverx.RatingSystem.exceptions.WrongOwnerException;
+import com.pg.leverx.RatingSystem.exceptions.WrongRoleException;
 import com.pg.leverx.RatingSystem.mappers.comment.CommentMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.comment.CommentEdit;
 import com.pg.leverx.RatingSystem.models.user.User;
+import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
+import com.pg.leverx.RatingSystem.builders.UserBuilder;
 import com.pg.leverx.RatingSystem.services.user.UserService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -21,56 +26,60 @@ import java.util.function.Supplier;
 @Service
 public class CommentService {
     private final UserService userService;
+    private final UserBuilder userBuilder;
     private final CommentEditService editService;
     private final CommentRepository commentRepository;
     private final CommentMapper commentMapper;
 
     public CommentService(
-            UserService userService, CommentEditService editService,
+            UserService userService, UserBuilder userBuilder,
+            CommentEditService editService,
             CommentRepository commentRepository, CommentMapper commentMapper
     ) {
         this.userService = userService;
+        this.userBuilder = userBuilder;
         this.editService = editService;
         this.commentRepository = commentRepository;
         this.commentMapper = commentMapper;
     }
 
-    // todo figure out if we need to filter by verified
     @Transactional
-    public CommentResponse getCommentForSeller(UUID sellerId, UUID commentId) {
+    public CommentResponse getCommentForSeller(
+            UUID sellerId, UUID commentId, UUID currentUserId
+    ) {
         Comment comment = this.commentRepository.findById(commentId)
                 .orElseThrow(noCommentFoundException(commentId));
         checkSellerIdMatch(sellerId, comment);
+        checkCurrentUserRole(comment.getApproved(), currentUserId);
         return this.commentMapper.toCommentResponse(comment);
     }
 
     @Transactional
-    public List<CommentResponse> getCommentsForSeller(UUID sellerId, Boolean approved) {
-        if (approved == null) {
-            // todo: check that current user is admin before showing unapproved comments
-        }
-
+    public List<CommentResponse> getCommentsForSeller(
+            UUID sellerId, Boolean approved, UUID currentUserId
+    ) {
+        checkCurrentUserRole(approved, currentUserId);
         List<Comment> comments = commentRepository.findAllBySellerIdAndApproved(sellerId, approved);
         return this.commentMapper.toCommentResponseList(comments);
     }
 
     @Transactional
-    public CommentResponse createCommentForSeller(UUID sellerId, CommentRequest commentRequest) {
+    public CommentResponse createCommentForSeller(
+            UUID sellerId, CommentRequest commentRequest, UUID currentUserId
+    ) {
         User seller = this.userService.tryGetSeller(sellerId);
-        UUID authorId = commentRequest.authorId();
         User author = null;
-        if (authorId != null) {
-            author = this.userService.tryGetById(authorId);
+        if (currentUserId != null) {
+            author = this.userService.tryGetById(currentUserId);
             // each authenticated user can only leave 1 comment per seller. If a comment from this user
             // already exists, we replace its data with the provided info and re-verify it
-            Optional<Comment> existingComment = this.commentRepository.findBySellerIdAndAuthorId(sellerId, authorId);
+            Optional<Comment> existingComment = this.commentRepository.findBySellerIdAndAuthorId(sellerId, currentUserId);
             if (existingComment.isPresent()) {
                 // we are replacing the comment. If there was an unverified/declined edit, it is not relevant anymore.
                 this.editService.deleteIfExists(existingComment.get().getCommentEdit());
                 Comment updatedComment = this.commentMapper.fromCommentRequest(commentRequest, seller, author);
                 updatedComment.setId(existingComment.get().getId());
-                updatedComment = this.commentRepository.save(updatedComment);
-                return this.commentMapper.toCommentResponse(updatedComment);
+                return this.commentMapper.toCommentResponse(this.commentRepository.save(updatedComment));
             }
         }
 
@@ -78,6 +87,24 @@ public class CommentService {
                 this.commentMapper.fromCommentRequest(commentRequest, seller, author)
         );
         return this.commentMapper.toCommentResponse(comment);
+    }
+
+    @Transactional
+    public CommentResponse createCommentAndSeller(
+            CommentWithSellerRequest commentSellerRequest, UUID currentUserId
+    ) {
+        User seller = this.userBuilder.fromParams(
+                commentSellerRequest.firstName(), commentSellerRequest.lastName(),
+                commentSellerRequest.email(), UserRole.SELLER
+        );
+
+        CommentRequest commentInfo = commentSellerRequest.comment();
+        User author = null;
+        if (currentUserId != null) {
+            author = this.userService.tryGetById(currentUserId);
+        }
+        Comment comment = this.commentMapper.fromCommentRequest(commentInfo, seller, author);
+        return this.commentMapper.toCommentResponse(this.commentRepository.save(comment));
     }
 
     @Transactional
@@ -128,10 +155,15 @@ public class CommentService {
     }
 
     @Transactional
-    public CommentResponse updateCommentForSeller(UUID sellerId, UUID commentId, CommentRequest edit) {
+    public CommentResponse updateCommentForSeller(
+            UUID sellerId, UUID commentId, CommentRequest edit, UUID currentUserId
+    ) {
         Comment original = this.commentRepository.findById(commentId)
                 .orElseThrow(noCommentFoundException(commentId));
         checkSellerIdMatch(sellerId, original);
+        if (original.getAuthor() == null || !original.getAuthor().getId().equals(currentUserId)) {
+            throw new WrongOwnerException("Comment", commentId, currentUserId);
+        }
 
         if (original.getApproved() == null) {
             // the comment hasn't been verified by an admin yet. We can update it right away
@@ -168,15 +200,14 @@ public class CommentService {
         return this.commentMapper.toEditedCommentResponse(original, newEdit);
     }
 
-    public void deleteCommentForSeller(UUID sellerId, UUID commentId) {
+    public void deleteCommentForSeller(UUID sellerId, UUID commentId, UUID currentUserId) {
         Comment comment = this.commentRepository.findById(commentId)
                 .orElseThrow(noCommentFoundException(commentId));
-        if (comment.getAuthor() == null) {
-            throw new IllegalArgumentException("Cannot delete a comment from an anonymous author");
+        if (comment.getAuthor() == null || !comment.getAuthor().getId().equals(currentUserId)) {
+            throw new WrongOwnerException("Comment", commentId, currentUserId);
         }
 
         checkSellerIdMatch(sellerId, comment);
-        // todo: check that current user is the author
 
         this.commentRepository.deleteById(commentId);
     }
@@ -186,6 +217,15 @@ public class CommentService {
             throw new IllegalArgumentException(
                     "Comment with id " + comment.getId() + " does not belong to seller with id" + sellerId
             );
+        }
+    }
+
+    private void checkCurrentUserRole(Boolean approved, UUID currentUserId) {
+        if (!Boolean.TRUE.equals(approved)) {
+            if (currentUserId == null ||
+                    this.userService.tryGetById(currentUserId).getRole() != UserRole.ADMIN) {
+                throw new WrongRoleException(UserRole.ADMIN);
+            }
         }
     }
 

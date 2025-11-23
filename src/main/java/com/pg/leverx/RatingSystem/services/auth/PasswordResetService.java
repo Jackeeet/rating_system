@@ -40,7 +40,7 @@ public class PasswordResetService {
             String subject = "Rating System: Confirm Password Reset";
             String message = "Your password reset code is:\n"
                     + resetCode.getToken() + "\n"
-                    + "This link will be active for 15 minutes.\n"
+                    + "This code will be active for 15 minutes.\n"
                     + "If you did not request a password reset, please ignore this message.";
             this.emailSenderService.sendEmail(email, subject, message);
         }

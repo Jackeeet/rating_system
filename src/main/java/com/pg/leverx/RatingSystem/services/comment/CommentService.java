@@ -15,6 +15,7 @@ import com.pg.leverx.RatingSystem.repositories.comment.CommentRepository;
 import com.pg.leverx.RatingSystem.builders.UserBuilder;
 import com.pg.leverx.RatingSystem.services.user.UserService;
 import jakarta.transaction.Transactional;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -50,7 +51,21 @@ public class CommentService {
         Comment comment = this.commentRepository.findById(commentId)
                 .orElseThrow(noCommentFoundException(commentId));
         checkSellerIdMatch(sellerId, comment);
-        checkCurrentUserRole(comment.getApproved(), currentUserId);
+        if (!Boolean.TRUE.equals(comment.getApproved())) {
+            if (currentUserId == null) {
+                throw new InsufficientAuthenticationException("Must be authenticated to get this resource.");
+            }
+            User currentUser = this.userService.tryGetById(currentUserId);
+            boolean accessAllowed = currentUser.getRole() == UserRole.ADMIN ||
+                    currentUserId.equals(comment.getAuthor().getId()) ||
+                    currentUserId.equals(sellerId);
+
+            if (!accessAllowed) {
+                throw currentUser.getRole() == UserRole.ADMIN ?
+                        new WrongRoleException(UserRole.ADMIN) :
+                        new WrongOwnerException("Comment", comment.getId(), currentUserId);
+            }
+        }
         return this.commentMapper.toCommentResponse(comment);
     }
 
@@ -58,7 +73,14 @@ public class CommentService {
     public List<CommentResponse> getCommentsForSeller(
             UUID sellerId, Boolean approved, UUID currentUserId
     ) {
-        checkCurrentUserRole(approved, currentUserId);
+        if (!Boolean.TRUE.equals(approved)) {
+            if (currentUserId == null) {
+                throw new InsufficientAuthenticationException("Must be authenticated to get this resource.");
+            }
+            if (this.userService.tryGetById(currentUserId).getRole() != UserRole.ADMIN) {
+                throw new WrongRoleException(UserRole.ADMIN);
+            }
+        }
         List<Comment> comments = commentRepository.findAllBySellerIdAndApproved(sellerId, approved);
         return this.commentMapper.toCommentResponseList(comments);
     }
@@ -217,15 +239,6 @@ public class CommentService {
             throw new IllegalArgumentException(
                     "Comment with id " + comment.getId() + " does not belong to seller with id" + sellerId
             );
-        }
-    }
-
-    private void checkCurrentUserRole(Boolean approved, UUID currentUserId) {
-        if (!Boolean.TRUE.equals(approved)) {
-            if (currentUserId == null ||
-                    this.userService.tryGetById(currentUserId).getRole() != UserRole.ADMIN) {
-                throw new WrongRoleException(UserRole.ADMIN);
-            }
         }
     }
 

@@ -40,11 +40,14 @@ public class SecurityConfig {
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, authException.getMessage())
                         ))
                 )
+                .formLogin(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers("/auth/*").permitAll()
                                 .requestMatchers("/users", "/users/*/verify").hasRole("ADMIN")
                                 .requestMatchers("/users/sellers", "/users/sellers/ratings", "/users/sellers/*/rating").permitAll()
+                                .requestMatchers("/users/*").permitAll()
 
                                 .requestMatchers(HttpMethod.GET, "/users/*/comments", "/users/*/comments/*").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/users/*/comments", "/users/new/comments").permitAll()

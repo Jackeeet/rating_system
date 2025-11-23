@@ -5,10 +5,12 @@ import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
 import com.pg.leverx.RatingSystem.security.AppUserDetails;
 import com.pg.leverx.RatingSystem.services.game.GameObjectService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,36 +25,39 @@ public class GameObjectController {
     }
 
     @GetMapping(value = "")
-    public List<GameObjectResponse> getGameObjects(@RequestParam(required = false) UUID sellerId) {
-        return this.gameObjectService.getGameObjects(sellerId);
+    public ResponseEntity<List<GameObjectResponse>> getGameObjects(@RequestParam(required = false) UUID sellerId) {
+        return ResponseEntity.ok(this.gameObjectService.getGameObjects(sellerId));
     }
 
     @PostMapping(value = "")
-    public GameObjectResponse addGameObject(@Valid @RequestBody GameObjectRequest gameObject) {
-        return this.gameObjectService.createGameObject(gameObject);
+    public ResponseEntity<GameObjectResponse> addGameObject(@Valid @RequestBody GameObjectRequest gameObject) {
+        GameObjectResponse createdObject = this.gameObjectService.createGameObject(gameObject);
+        URI location = URI.create("/object/" + createdObject.id());
+        return ResponseEntity.created(location).body(createdObject);
     }
 
     @GetMapping(value = "/{objectId}")
-    public GameObjectResponse getGameObject(@PathVariable UUID objectId) {
-        return this.gameObjectService.getGameObject(objectId);
+    public ResponseEntity<GameObjectResponse> getGameObject(@PathVariable UUID objectId) {
+        return ResponseEntity.ok(this.gameObjectService.getGameObject(objectId));
     }
 
     @PutMapping(value = "/{objectId}")
-    public GameObjectResponse editGameObject(
+    public ResponseEntity<GameObjectResponse> editGameObject(
             @PathVariable UUID objectId,
             @Valid @RequestBody GameObjectRequest edit,
             @AuthenticationPrincipal AppUserDetails userDetails
     ) {
         UUID currentUserId = userDetails == null ? null : userDetails.user.getId();
-        return this.gameObjectService.updateGameObject(objectId, edit, currentUserId);
+        return ResponseEntity.ok(this.gameObjectService.updateGameObject(objectId, edit, currentUserId));
     }
 
     @DeleteMapping(value = "/{objectId}")
-    public void deleteGameObject(
+    public ResponseEntity<Void> deleteGameObject(
             @PathVariable UUID objectId,
             @AuthenticationPrincipal AppUserDetails userDetails
     ) {
         UUID currentUserId = userDetails == null ? null : userDetails.user.getId();
         this.gameObjectService.deleteGameObject(objectId, currentUserId);
+        return ResponseEntity.noContent().build();
     }
 }

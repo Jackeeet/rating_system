@@ -1,7 +1,6 @@
 package com.pg.leverx.RatingSystem.services.auth;
 
-import com.pg.leverx.RatingSystem.dtos.auth.LoginResponse;
-import com.pg.leverx.RatingSystem.exceptions.auth.UserNotConfirmedException;
+import com.pg.leverx.RatingSystem.dtos.auth.JwtResponse;
 import com.pg.leverx.RatingSystem.security.jwt.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -25,18 +24,18 @@ public class LoginService {
         this.authManager = authManager;
     }
 
-    public LoginResponse login(String email, String password) {
+    public JwtResponse login(String email, String password) {
         try {
             this.authManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email, password)
             );
 
             String jwt = jwtService.generateToken(userDetailsService.loadUserByUsername(email));
-            return new LoginResponse(jwt);
+            return new JwtResponse(jwt, "Bearer");
         } catch (DisabledException de) {
-            throw new UserNotConfirmedException();
+            throw new DisabledException("User profile not confirmed.", de);
         } catch (AuthenticationException ae) {
-            throw new BadCredentialsException("Invalid email or password");
+            throw new BadCredentialsException("Invalid email or password.");
         }
     }
 }

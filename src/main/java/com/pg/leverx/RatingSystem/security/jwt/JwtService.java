@@ -14,13 +14,10 @@ import java.util.Date;
 @Component
 public class JwtService {
     private static final long EXPIRATION_MS = 60 * 60 * 1000;
-    // for test use only! Actual JWT_SECRET should be passed from env
-    private static final String TEST_JWT_SECRET = "NjQ4MjQ3NzIzMDE3MTg1MzEwNTUyMTYxNjQ2MTU0MTY=";
-
     private final SecretKey key;
 
     public JwtService(Environment env) {
-        String secretKey = env.getProperty("JWT_SECRET", TEST_JWT_SECRET);
+        String secretKey = env.getRequiredProperty("JWT_SECRET");
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
     }
 

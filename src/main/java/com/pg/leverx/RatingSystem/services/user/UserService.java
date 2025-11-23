@@ -2,9 +2,12 @@ package com.pg.leverx.RatingSystem.services.user;
 
 import com.pg.leverx.RatingSystem.exceptions.AlreadyExistsException;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
+import com.pg.leverx.RatingSystem.exceptions.WrongRoleException;
+import com.pg.leverx.RatingSystem.exceptions.auth.UserNotConfirmedException;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.models.user.UserRole;
 import com.pg.leverx.RatingSystem.repositories.user.UserRepository;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -43,8 +46,27 @@ public class UserService {
         return maybeSeller;
     }
 
-    public List<User> getUsers(Boolean approved) {
-        return userRepository.findAllByApproved(approved);
+    public User getEnabledUser(UUID userId, UUID currentUserId) {
+        User user = tryGetById(userId);
+        if (!user.getEnabled()) {
+            throw new UserNotConfirmedException(userId);
+        }
+
+        if (!Boolean.TRUE.equals(user.isApproved())) {
+            if (currentUserId == null) {
+                throw new InsufficientAuthenticationException("Must be authenticated to get this resource.");
+            }
+            User currentUser = tryGetById(currentUserId);
+            if (!user.getId().equals(currentUserId) && currentUser.getRole() != UserRole.ADMIN) {
+                throw new WrongRoleException(UserRole.ADMIN);
+            }
+        }
+        return user;
+    }
+
+    public List<User> getEnabledUsers(Boolean approved) {
+        return userRepository.findAllByApproved(approved)
+                .stream().filter(User::getEnabled).toList();
     }
 
     public List<User> getApprovedSellers() {
@@ -74,6 +96,9 @@ public class UserService {
         }
 
         User user = this.userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User", userId));
+        if (!user.getEnabled()) {
+            throw new UserNotConfirmedException(userId);
+        }
 
         if (user.isApproved() != null) {
             throw new IllegalArgumentException("User " + user.getId() + " is already verified");

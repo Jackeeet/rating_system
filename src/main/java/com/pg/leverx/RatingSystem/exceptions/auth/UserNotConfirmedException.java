@@ -1,8 +1,10 @@
 package com.pg.leverx.RatingSystem.exceptions.auth;
 
+import java.util.UUID;
+
 public class UserNotConfirmedException extends RuntimeException {
-    public UserNotConfirmedException() {
-        super("User profile not yet confirmed. Please check the email provided at registration for a confirmation link");
+    public UserNotConfirmedException(UUID userId) {
+        super("User profile with id " + userId + " not confirmed.");
     }
 
     public UserNotConfirmedException(String message) {

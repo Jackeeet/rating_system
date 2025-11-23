@@ -8,9 +8,12 @@ import com.pg.leverx.RatingSystem.services.auth.tokens.PasswordResetToken;
 import com.pg.leverx.RatingSystem.services.auth.tokens.PasswordResetTokenCache;
 import com.pg.leverx.RatingSystem.services.email.EmailSenderService;
 import com.pg.leverx.RatingSystem.services.user.UserService;
+import jakarta.mail.MessagingException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -32,22 +35,19 @@ public class PasswordResetService {
         this.emailSenderService = emailSenderService;
     }
 
-    public MessageResponse sendPasswordResetCode(String email) {
+    public void sendPasswordResetCode(String email) throws MessagingException {
         if (this.userService.existsByEmail(email)) {
             User user = this.userService.tryGetByEmail(email);
             PasswordResetToken resetCode = this.createPasswordResetToken(user.getId());
 
-            String subject = "Rating System: Confirm Password Reset";
-            String message = "Your password reset code is:\n"
-                    + resetCode.getToken() + "\n"
-                    + "This code will be active for 15 minutes.\n"
-                    + "If you did not request a password reset, please ignore this message.";
+            String subject = "Confirm Password Reset";
+            List<String> message = new ArrayList<>();
+            message.add("Your password reset code is:");
+            message.add(resetCode.getToken());
+            message.add("This code will be active for 15 minutes.");
+            message.add("If you did not request a password reset, please ignore this message.");
             this.emailSenderService.sendEmail(email, subject, message);
         }
-
-        return new MessageResponse(
-                "Password reset code sent to " + email + ". Please check your inbox"
-        );
     }
 
     public MessageResponse resetPassword(String resetCode, String newPassword) {

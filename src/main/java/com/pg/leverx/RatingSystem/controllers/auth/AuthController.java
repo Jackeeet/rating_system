@@ -11,9 +11,11 @@ import com.pg.leverx.RatingSystem.dtos.user.UserRequest;
 import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
 import com.pg.leverx.RatingSystem.services.auth.PasswordResetService;
 import com.pg.leverx.RatingSystem.services.auth.RegistrationService;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -66,8 +68,16 @@ public class AuthController {
 
     @PostMapping("/forgot_password")
     public ResponseEntity<MessageResponse> sendPasswordResetCode(@Valid @RequestBody EmailRequest email) {
-        return ResponseEntity.accepted()
-                .body(this.passwordResetService.sendPasswordResetCode(email.email()));
+        try {
+            passwordResetService.sendPasswordResetCode(email.email());
+            return ResponseEntity.accepted().body(new MessageResponse(
+                    "Password reset code sent to " + email.email() + ". Please check your inbox"
+            ));
+        } catch (MessagingException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new MessageResponse(
+                    "Could not send the password reset email. Please try again later."
+            ));
+        }
     }
 
     @PostMapping("/reset")

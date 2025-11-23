@@ -5,6 +5,7 @@ import com.pg.leverx.RatingSystem.dtos.user.UserResponse;
 import com.pg.leverx.RatingSystem.exceptions.AlreadyExistsException;
 import com.pg.leverx.RatingSystem.exceptions.auth.ExpiredTokenException;
 import com.pg.leverx.RatingSystem.exceptions.auth.InvalidTokenException;
+import com.pg.leverx.RatingSystem.exceptions.email.EmailSendException;
 import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.user.User;
 import com.pg.leverx.RatingSystem.models.user.UserRole;
@@ -13,8 +14,13 @@ import com.pg.leverx.RatingSystem.services.auth.tokens.ConfirmationTokenCache;
 import com.pg.leverx.RatingSystem.services.email.EmailSenderService;
 import com.pg.leverx.RatingSystem.builders.UserBuilder;
 import com.pg.leverx.RatingSystem.services.user.UserService;
+import jakarta.mail.MessagingException;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -58,17 +64,23 @@ public class RegistrationService {
         return this.userMapper.toUserResponse(user);
     }
 
+    @Retryable(value = EmailSendException.class, maxAttempts = 5, backoff = @Backoff(delay = 10000L))
     public void sendConfirmationLink(UUID userId, String confirmationUrlBase) {
         User user = this.userService.tryGetById(userId);
         ConfirmationToken token = this.createConfirmationToken(userId);
 
-        String subject = "Rating System: Confirm Registration";
-        String message = "Thank you for registering!\n" +
-                "Please follow this link to confirm your account:\n" +
-                confirmationUrlBase + token.getToken() + "\n" +
-                "This link will be active for 24 hours.";
+        String subject = "Confirm Registration";
+        List<String> message = new ArrayList<>();
+        message.add("Thank you for registering!");
+        message.add("Please follow this link to confirm your account:");
+        message.add(this.emailSenderService.toHtmlLink(confirmationUrlBase + token.getToken()));
+        message.add("This link will be active for 24 hours.");
 
-        this.emailSenderService.sendEmail(user.getEmail(), subject, message);
+        try {
+            this.emailSenderService.sendEmail(user.getEmail(), subject, message);
+        } catch (MessagingException e) {
+            throw new EmailSendException(e.getMessage());
+        }
     }
 
     public UserResponse confirmRegistration(String token) {

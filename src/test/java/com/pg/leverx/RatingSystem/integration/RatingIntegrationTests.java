@@ -30,7 +30,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebAppConfiguration
 @ContextConfiguration(classes = {
         AppConfig.class, TestJpaConfig.class,
-        WebMvcConfig.class, SecurityConfig.class, TestCacheConfig.class
+        WebMvcConfig.class, SecurityConfig.class,
+        TestCacheConfig.class, TestMailConfig.class
 })
 @Transactional
 public class RatingIntegrationTests {

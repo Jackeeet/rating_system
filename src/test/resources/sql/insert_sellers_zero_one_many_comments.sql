@@ -1,13 +1,15 @@
 insert into users ( id, first_name, last_name, email, password,
-    role, created_at, approved ) values
+    role, created_at, approved, enabled ) values
 ('1c67a8f3-798a-4b0b-ade9-38f58ff933dd', 'first', 'zero', 'mail1@mail.com', '1',
-'SELLER', CURRENT_TIMESTAMP, true),
+'SELLER', CURRENT_TIMESTAMP, true, true),
 ('1a6fbbd1-9e43-4336-b45b-28ae30d9105f', 'second', 'one', 'mail2@mail.com', '2',
-'SELLER', CURRENT_TIMESTAMP, true),
+'SELLER', CURRENT_TIMESTAMP, true, true),
 ('253ab38d-4148-488f-ac01-bd28c22529bb', 'unapproved', 'one', 'mail3@mail.com', '3',
-'SELLER', CURRENT_TIMESTAMP, false),
+'SELLER', CURRENT_TIMESTAMP, false, true),
 ('deaff113-20bf-4d4d-ba57-a743f232181e', 'third', 'many', 'mail4@mail.com', '4',
-'SELLER', CURRENT_TIMESTAMP, true);
+'SELLER', CURRENT_TIMESTAMP, true, true),
+('de222bf3-8d12-4d44-8600-f5bc5a18a084', 'unconfirmed', 'zero', 'mail5@mail.com', '3',
+'SELLER', CURRENT_TIMESTAMP, false, false);
 insert into comment (id, seller_id, message, rating, author_id, created_at, updated_at, approved)
 values (
 '6535d083-6b83-4fe6-bdda-e9fd8eab5049', '1a6fbbd1-9e43-4336-b45b-28ae30d9105f', 'for_second', 4,

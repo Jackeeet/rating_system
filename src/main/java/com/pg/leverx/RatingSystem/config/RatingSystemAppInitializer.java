@@ -18,6 +18,7 @@ public class RatingSystemAppInitializer implements WebApplicationInitializer {
         context.register(WebMvcConfig.class);
         context.register(SecurityConfig.class);
         context.register(CacheConfig.class);
+        context.register(MailConfig.class);
 
         servletContext.addListener(new ContextLoaderListener(context));
 

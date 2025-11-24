@@ -1,6 +1,7 @@
 package com.pg.leverx.RatingSystem.services.rating;
 
 import com.pg.leverx.RatingSystem.dtos.rating.RatingResponse;
+import com.pg.leverx.RatingSystem.exceptions.SellerNotApprovedException;
 import com.pg.leverx.RatingSystem.mappers.user.UserMapper;
 import com.pg.leverx.RatingSystem.models.comment.Comment;
 import com.pg.leverx.RatingSystem.models.game.Game;
@@ -39,6 +40,9 @@ public class RatingService {
     public RatingResponse calculateSellerRating(UUID sellerId) {
         User maybeSeller = this.userService.tryGetById(sellerId);
         this.userService.checkSeller(maybeSeller);
+        if (!Boolean.TRUE.equals(maybeSeller.isApproved())) {
+            throw new SellerNotApprovedException(sellerId);
+        }
 
         var rating = this.userRepository.getSellerRating(sellerId);
         return new RatingResponse(

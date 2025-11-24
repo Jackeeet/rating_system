@@ -4,6 +4,7 @@ import com.pg.leverx.RatingSystem.dtos.comment.CommentRequest;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentResponse;
 import com.pg.leverx.RatingSystem.dtos.comment.CommentWithSellerRequest;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
+import com.pg.leverx.RatingSystem.exceptions.SellerNotApprovedException;
 import com.pg.leverx.RatingSystem.exceptions.WrongOwnerException;
 import com.pg.leverx.RatingSystem.exceptions.WrongRoleException;
 import com.pg.leverx.RatingSystem.mappers.comment.CommentMapper;
@@ -90,6 +91,9 @@ public class CommentService {
             UUID sellerId, CommentRequest commentRequest, UUID currentUserId
     ) {
         User seller = this.userService.tryGetSeller(sellerId);
+        if (!Boolean.TRUE.equals(seller.isApproved())) {
+            throw new SellerNotApprovedException(sellerId);
+        }
         User author = null;
         if (currentUserId != null) {
             author = this.userService.tryGetById(currentUserId);
@@ -137,6 +141,9 @@ public class CommentService {
 
         Comment comment = this.commentRepository.findById(commentId).orElseThrow(noCommentFoundException(commentId));
         checkSellerIdMatch(sellerId, comment);
+        if (!Boolean.TRUE.equals(comment.getSeller().isApproved())) {
+            throw new SellerNotApprovedException(comment.getSeller().getId());
+        }
 
         if (comment.getApproved() == null) {
             // the comment is not verified yet, we can just apply the admin's decision

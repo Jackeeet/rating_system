@@ -30,8 +30,12 @@ public class GameObjectController {
     }
 
     @PostMapping(value = "")
-    public ResponseEntity<GameObjectResponse> addGameObject(@Valid @RequestBody GameObjectRequest gameObject) {
-        GameObjectResponse createdObject = this.gameObjectService.createGameObject(gameObject);
+    public ResponseEntity<GameObjectResponse> addGameObject(
+            @Valid @RequestBody GameObjectRequest gameObject,
+            @AuthenticationPrincipal AppUserDetails userDetails
+    ) {
+        UUID currentUserId = userDetails == null ? null : userDetails.user.getId();
+        GameObjectResponse createdObject = this.gameObjectService.createGameObject(gameObject, currentUserId);
         URI location = URI.create("/object/" + createdObject.id());
         return ResponseEntity.created(location).body(createdObject);
     }

@@ -1,9 +1,6 @@
 package com.pg.leverx.RatingSystem.controllers;
 
-import com.pg.leverx.RatingSystem.exceptions.AlreadyExistsException;
-import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
-import com.pg.leverx.RatingSystem.exceptions.WrongOwnerException;
-import com.pg.leverx.RatingSystem.exceptions.WrongRoleException;
+import com.pg.leverx.RatingSystem.exceptions.*;
 import com.pg.leverx.RatingSystem.exceptions.auth.*;
 import io.jsonwebtoken.ExpiredJwtException;
 import org.springframework.http.HttpStatus;
@@ -40,6 +37,11 @@ public class ControllerExceptionHandler {
 
     @ExceptionHandler(ExpiredTokenException.class)
     public ProblemDetail handleExpiredToken(ExpiredTokenException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(SellerNotApprovedException.class)
+    public ProblemDetail handleSellerNotApproved(SellerNotApprovedException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 

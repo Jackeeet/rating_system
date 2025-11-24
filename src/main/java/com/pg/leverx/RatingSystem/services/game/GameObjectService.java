@@ -3,6 +3,7 @@ package com.pg.leverx.RatingSystem.services.game;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectRequest;
 import com.pg.leverx.RatingSystem.dtos.game.GameObjectResponse;
 import com.pg.leverx.RatingSystem.exceptions.NotFoundException;
+import com.pg.leverx.RatingSystem.exceptions.SellerNotApprovedException;
 import com.pg.leverx.RatingSystem.exceptions.WrongOwnerException;
 import com.pg.leverx.RatingSystem.mappers.game.GameObjectMapper;
 import com.pg.leverx.RatingSystem.models.game.Game;
@@ -48,6 +49,9 @@ public class GameObjectService {
     public List<GameObjectResponse> getGameObjects(UUID sellerId) {
         if (sellerId != null) {
             User seller = this.userService.tryGetSeller(sellerId);
+            if (!Boolean.TRUE.equals(seller.isApproved())) {
+                throw new SellerNotApprovedException(sellerId);
+            }
             List<GameObject> gameObjects = this.gameObjectRepository.findBySellerId(seller.getId());
             return this.gameObjectMapper.toGameObjectResponseList(gameObjects);
         }
@@ -57,8 +61,14 @@ public class GameObjectService {
     }
 
     @Transactional
-    public GameObjectResponse createGameObject(GameObjectRequest gameObjectData) {
+    public GameObjectResponse createGameObject(GameObjectRequest gameObjectData, UUID currentUserId) {
+        if (!gameObjectData.sellerId().equals(currentUserId)) {
+            throw new IllegalArgumentException("Cannot create objects for other sellers");
+        }
         User seller = this.userService.tryGetSeller(gameObjectData.sellerId());
+        if (!Boolean.TRUE.equals(seller.isApproved())) {
+            throw new SellerNotApprovedException(seller.getId());
+        }
         Game game = this.gameService.getOrCreate(gameObjectData.game());
 
         GameObject gameObject = this.gameObjectRepository.save(new GameObject(

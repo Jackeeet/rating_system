@@ -36,6 +36,9 @@ uses Ehcache. Similar test-version configs exist for testing. For a future produ
 
 Java 25 and Maven 3.9+ are required to run the program.
 
+A dev PostgreSQL database needs to be created according to the `DevJpaConfig` specifications. Alternatively, a
+`ProdJpaConfig` may be created with the necessary DB credentials.
+
 Additionally, 3 environment variables are required:
 
 - `JWT_SECRET`: a Base64-encoded secret key with a size of at least 256 bits for generating JWT tokens
